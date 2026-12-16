@@ -53,10 +53,20 @@ def validate(recipe: str) -> None:
         assert f"{note} {grams} g" in recipe, f"missing {note} weight"
     assert NOTES["mahogany"] > NOTES["black teakwood"] > NOTES["dark oak"]
     assert NOTES["frosted lavender"] == min(NOTES.values())
-    # The amounts add up to a pourable candle at a sane load.
+    # The amounts add up to a pourable candle at a sane load: the
+    # finished fill is wax plus fragrance, and the load stays in
+    # the range soy wax can hold without sweating or smoking.
     assert FRAGRANCE_G == 18, "fragrance must total 18 g"
-    assert round(FRAGRANCE_G / WAX_G, 2) == 0.09, "9% fragrance load"
+    assert WAX_G + FRAGRANCE_G == 218, "the jar fill must total 218 g"
+    load = FRAGRANCE_G / WAX_G
+    assert 0.06 <= load <= 0.10, "fragrance load must suit soy wax"
+    assert round(load, 2) == 0.09, "9% fragrance load"
     assert "200 g soy wax" in recipe and "CD-12" in recipe
+    # The notes are named in blend order, heaviest wood first and
+    # the frosted lavender last, matching the weigh list a
+    # first-timer follows on the scale.
+    named = [recipe.index(f"{note} {grams} g") for note, grams in NOTES.items()]
+    assert named == sorted(named), "notes must be weighed in blend order"
     # Five steps in order, cure named, safety note closes the card.
     steps = [recipe.index(f"{n}. ") for n in range(1, 6)]
     assert steps == sorted(steps), "steps must run 1 to 5 in order"
